@@ -8,20 +8,22 @@ SRC_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 if [ "$(id -u)" -ne 0 ]; then echo "Bitte mit sudo ausführen."; exit 1; fi
 
+# Mindestens 26.15.1: Node 26.0–26.15.0 hat eine kritische Lücke in JSON.parse (CVE-2026-143945).
+NODE_MIN=26.15.1
 need_node() {
-  if ! command -v node >/dev/null 2>&1; then return 0; fi
+  command -v node >/dev/null 2>&1 || return 0
   local v; v=$(node -p 'process.versions.node')
-  local maj=${v%%.*}; local rest=${v#*.}; local min=${rest%%.*}
-  if [ "$maj" -lt 22 ] || { [ "$maj" -eq 22 ] && [ "$min" -lt 13 ]; }; then return 0; fi
-  return 1
+  [ "$(printf '%s\n%s\n' "$NODE_MIN" "$v" | sort -V | head -n1)" != "$NODE_MIN" ]
 }
 
 if need_node; then
-  echo "→ Installiere Node.js 22 (NodeSource) …"
+  echo "→ Installiere Node.js 26 (NodeSource) …"
   apt-get update -y
   apt-get install -y ca-certificates curl gnupg
-  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  curl -fsSL https://deb.nodesource.com/setup_26.x | bash -
   apt-get install -y nodejs
+  hash -r
+  if need_node; then echo "Node.js $NODE_MIN oder neuer konnte nicht installiert werden (gefunden: $(node -v 2>/dev/null || echo keins))."; exit 1; fi
 fi
 echo "→ Node $(node -v)"
 
