@@ -5,7 +5,7 @@ PatchPlaner braucht nur Node.js und eine SQLite-Datei. Auf Proxmox ist deshalb e
 | | Empfehlung | Warum |
 |---|---|---|
 | Typ | LXC, unprivilegiert | teilt sich den Kernel mit dem Host, startet in Sekunden |
-| System | Debian 12 Standard-Vorlage | Node 22 von NodeSource läuft dort zuverlässig |
+| System | Debian 12 Standard-Vorlage | Node 26 von NodeSource läuft dort zuverlässig |
 | CPU | 1 Kern | PatchPlaner rechnet fast alles im Browser |
 | RAM | 384 MB, 256 MB Swap | Leerlauf rund 60–90 MB, unter Last selten über 150 MB |
 | Disk | 3 GB | System + Node ≈ 0,8 GB; der Rest für Datenbank und Grundrisse |
@@ -35,7 +35,7 @@ Das Skript
 1. lädt die neueste Debian-12-Vorlage, falls sie fehlt,
 2. legt einen unprivilegierten Container an, der beim Booten des Hosts mitstartet,
 3. entschlackt ihn: Postfix raus, Handbücher und fremde Sprachpakete raus, Journal auf 30 MB begrenzt,
-4. installiert Node.js 22, poppler-utils (für PDF-Grundrisse) und PatchPlaner als systemd-Dienst,
+4. installiert Node.js 26 (mindestens 26.15.1), poppler-utils (für PDF-Grundrisse) und PatchPlaner als systemd-Dienst,
 5. räumt den apt-Cache weg und zeigt am Ende IP, belegten Speicher und RAM an.
 
 Danach `http://IP-DES-CONTAINERS:8080` öffnen und das erste Konto anlegen – es wird Admin.
